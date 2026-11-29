@@ -62,3 +62,4 @@ getDigits(2023);
 getDigits(-1);
 getDigits(1.5);
 
+export { isMeetingWithinWorkingHours };
