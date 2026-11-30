@@ -1,3 +1,5 @@
+import { openBigPicture } from './photo-viewer.js';
+
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document
   .querySelector('#picture')
@@ -22,7 +24,14 @@ const renderThumbnails = (photos) => {
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
-    fragment.append(createThumbnail(photo));
+    const thumbnail = createThumbnail(photo);
+
+    thumbnail.addEventListener('click', (evt) => {
+      evt.preventDefault();
+      openBigPicture(photo);
+    });
+
+    fragment.append(thumbnail);
   });
 
   picturesContainer.append(fragment);
