@@ -91,5 +91,3 @@ commentsLoader.addEventListener('click', renderComments);
 closeButton.addEventListener('click', closeBigPicture);
 
 export { openBigPicture };
-
-
