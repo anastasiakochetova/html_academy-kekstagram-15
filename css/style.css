@@ -1396,6 +1396,21 @@ main {
   display: none;
 }
 
+.error,
+.success {
+  z-index: 3;
+}
+
+.data-error {
+  grid-column: 1 / -1;
+  padding: 15px;
+  margin-bottom: 20px;
+  color: #ffffff;
+  text-align: center;
+  background-color: #b83b3b;
+  border-radius: 5px;
+}
+
 .img-upload__error {
   max-width: 450px;
   margin: 0 auto 15px;
