@@ -9,4 +9,13 @@ const getRandomInteger = (min, max) => {
 // Возвращает случайный элемент массива
 const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
 
-export { getRandomInteger, getRandomArrayElement };
+function debounce(callback, timeoutDelay = 500) {
+  let timeoutId;
+
+  return (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback.apply(this, args), timeoutDelay);
+  };
+}
+
+export { getRandomInteger, getRandomArrayElement, debounce };
