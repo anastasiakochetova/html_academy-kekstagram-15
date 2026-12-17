@@ -9,6 +9,7 @@ const initImagePreview = () => {
 
   const resetPreview = () => {
     previewImage.src = defaultImage;
+
     effectPreviews.forEach((preview) => {
       preview.style.backgroundImage = '';
     });
@@ -21,6 +22,7 @@ const initImagePreview = () => {
 
   fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
+
     if (!file) {
       return;
     }
