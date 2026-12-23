@@ -57,10 +57,6 @@ const initEffects = () => {
   };
 
   const onEffectsListChange = (evt) => {
-    if (!evt.target.matches('.effects__radio')) {
-      return;
-    }
-
     currentEffect = evt.target.value;
 
     if (currentEffect === ORIGINAL_EFFECT) {

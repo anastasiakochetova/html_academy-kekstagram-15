@@ -96,8 +96,6 @@ const openBigPicture = ({ url, description, likes, comments }) => {
   shownCommentsCount = 0;
   commentsList.replaceChildren();
 
-  commentCount.classList.remove('hidden');
-
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
 

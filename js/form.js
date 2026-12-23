@@ -5,6 +5,7 @@ import { isEscapeKey } from './util.js';
 import { uploadForm, fileInput } from './upload-form-elements.js';
 
 const MAX_HASHTAGS_COUNT = 5;
+const MIN_HASHTAG_LENGTH = 2;
 const MAX_HASHTAG_LENGTH = 20;
 const HASHTAG_PATTERN = /^#[\p{L}\p{N}]+$/u;
 
@@ -34,14 +35,14 @@ const getHashtagsError = (value) => {
   const hashtags = normalizedValue.split(/\s+/);
 
   if (hashtags.length > MAX_HASHTAGS_COUNT) {
-    return 'Можно указать не больше пяти хештегов';
+    return `Можно указать не больше ${MAX_HASHTAGS_COUNT} хештегов`;
   }
 
   const uniqueHashtags = new Set();
 
   for (const hashtag of hashtags) {
     if (!HASHTAG_PATTERN.test(hashtag) || hashtag.length > MAX_HASHTAG_LENGTH) {
-      return 'Хештег должен начинаться с #, содержать буквы и цифры и быть длиной от 2 до 20 символов';
+      return `Хештег должен начинаться с #, содержать буквы и цифры и быть длиной от ${MIN_HASHTAG_LENGTH} до ${MAX_HASHTAG_LENGTH} символов`;
     }
 
     if (uniqueHashtags.has(hashtag)) {
@@ -102,9 +103,7 @@ const initForm = () => {
   const onCloseButtonClick = (evt) => {
     evt.preventDefault();
 
-    if (!isSubmitting) {
-      uploadForm.reset();
-    }
+    uploadForm.reset();
   };
 
   const onFormSubmit = async (evt) => {
