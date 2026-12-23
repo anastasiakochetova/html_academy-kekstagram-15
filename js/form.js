@@ -1,11 +1,12 @@
+
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
 
-const initForm = () => {
-  const MAX_HASHTAGS_COUNT = 5;
-  const MAX_HASHTAG_LENGTH = 20;
-  const HASHTAG_PATTERN = /^#[\p{L}\p{N}]+$/u;
+const MAX_HASHTAGS_COUNT = 5;
+const MAX_HASHTAG_LENGTH = 20;
+const HASHTAG_PATTERN = /^#[\p{L}\p{N}]+$/u;
 
+const initForm = () => {
   const uploadForm = document.querySelector('.img-upload__form');
   const fileInput = uploadForm.querySelector('.img-upload__input');
   const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -76,34 +77,15 @@ const initForm = () => {
     }
   }
 
-  const openUploadForm = () => {
-    uploadOverlay.classList.remove('hidden');
-    document.body.classList.add('modal-open');
-    document.addEventListener('keydown', onDocumentKeydown);
-  };
-
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files.length > 0) {
-      openUploadForm();
-    }
-  });
-
-  uploadForm.addEventListener('reset', () => {
-    uploadOverlay.classList.add('hidden');
-    document.body.classList.remove('modal-open');
-    document.removeEventListener('keydown', onDocumentKeydown);
-    pristine.reset();
-  });
-
-  closeButton.addEventListener('click', (evt) => {
+  const onCloseButtonClick = (evt) => {
     evt.preventDefault();
 
     if (!isSubmitting) {
       uploadForm.reset();
     }
-  });
+  };
 
-  uploadForm.addEventListener('submit', async (evt) => {
+  const onFormSubmit = async (evt) => {
     evt.preventDefault();
 
     if (isSubmitting || !pristine.validate()) {
@@ -127,7 +109,35 @@ const initForm = () => {
       closeButton.disabled = false;
       submitButton.textContent = submitButtonText;
     }
+  };
+
+  const openUploadForm = () => {
+    uploadOverlay.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+
+    document.addEventListener('keydown', onDocumentKeydown);
+    closeButton.addEventListener('click', onCloseButtonClick);
+    uploadForm.addEventListener('submit', onFormSubmit);
+  };
+
+  const closeUploadForm = () => {
+    uploadOverlay.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+
+    document.removeEventListener('keydown', onDocumentKeydown);
+    closeButton.removeEventListener('click', onCloseButtonClick);
+    uploadForm.removeEventListener('submit', onFormSubmit);
+
+    pristine.reset();
+  };
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      openUploadForm();
+    }
   });
+
+  uploadForm.addEventListener('reset', closeUploadForm);
 };
 
 export { initForm };

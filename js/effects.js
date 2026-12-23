@@ -1,13 +1,15 @@
-const initEffects = () => {
-  const EFFECTS = {
-    chrome: { filter: 'grayscale', min: 0, max: 1, step: 0.1, unit: '' },
-    sepia: { filter: 'sepia', min: 0, max: 1, step: 0.1, unit: '' },
-    marvin: { filter: 'invert', min: 0, max: 100, step: 1, unit: '%' },
-    phobos: { filter: 'blur', min: 0, max: 3, step: 0.1, unit: 'px' },
-    heat: { filter: 'brightness', min: 1, max: 3, step: 0.1, unit: '' },
-  };
 
+const EFFECTS = {
+  chrome: { filter: 'grayscale', min: 0, max: 1, step: 0.1, unit: '' },
+  sepia: { filter: 'sepia', min: 0, max: 1, step: 0.1, unit: '' },
+  marvin: { filter: 'invert', min: 0, max: 100, step: 1, unit: '%' },
+  phobos: { filter: 'blur', min: 0, max: 3, step: 0.1, unit: 'px' },
+  heat: { filter: 'brightness', min: 1, max: 3, step: 0.1, unit: '' },
+};
+
+const initEffects = () => {
   const uploadForm = document.querySelector('.img-upload__form');
+  const fileInput = uploadForm.querySelector('.img-upload__input');
   const previewImage = uploadForm.querySelector('.img-upload__preview img');
   const effectsList = uploadForm.querySelector('.effects__list');
   const effectContainer = uploadForm.querySelector('.img-upload__effect-level');
@@ -24,7 +26,7 @@ const initEffects = () => {
     connect: 'lower',
   });
 
-  slider.noUiSlider.on('update', () => {
+  const onSliderUpdate = () => {
     if (currentEffect === 'none') {
       previewImage.style.filter = '';
       effectLevelInput.value = '';
@@ -36,9 +38,11 @@ const initEffects = () => {
 
     effectLevelInput.value = value;
     previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
-  });
+  };
 
   const resetEffects = () => {
+    slider.noUiSlider.off('update.effects');
+
     currentEffect = 'none';
     originalEffect.checked = true;
     effectContainer.classList.add('hidden');
@@ -46,7 +50,7 @@ const initEffects = () => {
     effectLevelInput.value = '';
   };
 
-  effectsList.addEventListener('change', (evt) => {
+  const onEffectsListChange = (evt) => {
     if (!evt.target.matches('.effects__radio')) {
       return;
     }
@@ -60,15 +64,36 @@ const initEffects = () => {
 
     const effect = EFFECTS[currentEffect];
 
+    slider.noUiSlider.off('update.effects');
+
     effectContainer.classList.remove('hidden');
+
     slider.noUiSlider.updateOptions({
       range: { min: effect.min, max: effect.max },
       step: effect.step,
       start: effect.max,
     });
+
+    slider.noUiSlider.on('update.effects', onSliderUpdate);
+  };
+
+  const enableEffects = () => {
+    effectsList.addEventListener('change', onEffectsListChange);
+  };
+
+  const disableEffects = () => {
+    effectsList.removeEventListener('change', onEffectsListChange);
+    resetEffects();
+  };
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      enableEffects();
+    }
   });
 
-  uploadForm.addEventListener('reset', resetEffects);
+  uploadForm.addEventListener('reset', disableEffects);
+
   resetEffects();
 };
 

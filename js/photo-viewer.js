@@ -1,3 +1,4 @@
+
 const COMMENTS_STEP = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -48,16 +49,24 @@ const renderComments = () => {
     ' комментариев'
   );
 
-  commentsLoader.classList.toggle(
-    'hidden',
-    shownCommentsCount >= photoComments.length
-  );
+  const isAllCommentsShown = shownCommentsCount >= photoComments.length;
+
+  commentsLoader.classList.toggle('hidden', isAllCommentsShown);
+
+  if (isAllCommentsShown) {
+    commentsLoader.removeEventListener('click', renderComments);
+  } else {
+    commentsLoader.addEventListener('click', renderComments);
+  }
 };
 
 const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
+
   document.removeEventListener('keydown', onDocumentKeydown);
+  commentsLoader.removeEventListener('click', renderComments);
+  closeButton.removeEventListener('click', closeBigPicture);
 };
 
 function onDocumentKeydown(evt) {
@@ -75,19 +84,17 @@ const openBigPicture = ({ url, description, likes, comments }) => {
 
   photoComments = comments;
   shownCommentsCount = 0;
-  commentsList.innerHTML = '';
+  commentsList.replaceChildren();
 
   commentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
-
-  renderComments();
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
 
-commentsLoader.addEventListener('click', renderComments);
-closeButton.addEventListener('click', closeBigPicture);
+  renderComments();
+
+  document.addEventListener('keydown', onDocumentKeydown);
+  closeButton.addEventListener('click', closeBigPicture);
+};
 
 export { openBigPicture };

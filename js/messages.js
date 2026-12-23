@@ -1,3 +1,4 @@
+
 const showMessage = (type) => {
   const template = document.querySelector(`#${type}`).content;
   const message = template.querySelector(`.${type}`).cloneNode(true);
@@ -6,8 +7,10 @@ const showMessage = (type) => {
   const previousFocus = document.activeElement;
 
   const closeMessage = () => {
-    message.remove();
     document.removeEventListener('keydown', onDocumentKeydown, true);
+    message.removeEventListener('click', onMessageClick);
+
+    message.remove();
 
     if (!wasModalOpen) {
       document.body.classList.remove('modal-open');
@@ -26,11 +29,11 @@ const showMessage = (type) => {
     }
   }
 
-  message.addEventListener('click', (evt) => {
+  function onMessageClick(evt) {
     if (evt.target === message || evt.target.closest(`.${type}__button`)) {
       closeMessage();
     }
-  });
+  }
 
   if (type === 'error') {
     message.querySelector('.error__title').textContent = 'Не удалось отправить фотографию';
@@ -39,7 +42,10 @@ const showMessage = (type) => {
 
   document.body.append(message);
   document.body.classList.add('modal-open');
+
+  message.addEventListener('click', onMessageClick);
   document.addEventListener('keydown', onDocumentKeydown, true);
+
   button.focus();
 };
 
