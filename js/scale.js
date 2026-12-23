@@ -1,19 +1,19 @@
 
+import { uploadForm, fileInput, previewImage } from './upload-form-elements.js';
+
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const SCALE_STEP = 25;
+const PERCENT_BASE = 100;
 
 const initScale = () => {
-  const uploadForm = document.querySelector('.img-upload__form');
-  const fileInput = uploadForm.querySelector('.img-upload__input');
-  const previewImage = uploadForm.querySelector('.img-upload__preview img');
   const scaleInput = uploadForm.querySelector('.scale__control--value');
   const smallerButton = uploadForm.querySelector('.scale__control--smaller');
   const biggerButton = uploadForm.querySelector('.scale__control--bigger');
 
   const setScale = (value) => {
     scaleInput.value = `${value}%`;
-    previewImage.style.transform = `scale(${value / 100})`;
+    previewImage.style.transform = `scale(${value / PERCENT_BASE})`;
   };
 
   const onSmallerButtonClick = () => {
@@ -26,25 +26,22 @@ const initScale = () => {
     setScale(Math.min(MAX_SCALE, currentScale + SCALE_STEP));
   };
 
-  const enableScale = () => {
-    smallerButton.addEventListener('click', onSmallerButtonClick);
-    biggerButton.addEventListener('click', onBiggerButtonClick);
+  const onFileInputChange = () => {
+    if (fileInput.files.length > 0) {
+      smallerButton.addEventListener('click', onSmallerButtonClick);
+      biggerButton.addEventListener('click', onBiggerButtonClick);
+    }
   };
 
-  const disableScale = () => {
+  const onFormReset = () => {
     smallerButton.removeEventListener('click', onSmallerButtonClick);
     biggerButton.removeEventListener('click', onBiggerButtonClick);
 
     setScale(MAX_SCALE);
   };
 
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files.length > 0) {
-      enableScale();
-    }
-  });
-
-  uploadForm.addEventListener('reset', disableScale);
+  fileInput.addEventListener('change', onFileInputChange);
+  uploadForm.addEventListener('reset', onFormReset);
 
   setScale(MAX_SCALE);
 };

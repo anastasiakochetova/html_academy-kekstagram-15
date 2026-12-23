@@ -1,4 +1,6 @@
 
+import { isEscapeKey } from './util.js';
+
 const COMMENTS_STEP = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -54,23 +56,31 @@ const renderComments = () => {
   commentsLoader.classList.toggle('hidden', isAllCommentsShown);
 
   if (isAllCommentsShown) {
-    commentsLoader.removeEventListener('click', renderComments);
+    commentsLoader.removeEventListener('click', onCommentsLoaderClick);
   } else {
-    commentsLoader.addEventListener('click', renderComments);
+    commentsLoader.addEventListener('click', onCommentsLoaderClick);
   }
 };
+
+function onCommentsLoaderClick() {
+  renderComments();
+}
 
 const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
   document.removeEventListener('keydown', onDocumentKeydown);
-  commentsLoader.removeEventListener('click', renderComments);
-  closeButton.removeEventListener('click', closeBigPicture);
+  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  closeButton.removeEventListener('click', onCloseButtonClick);
 };
 
+function onCloseButtonClick() {
+  closeBigPicture();
+}
+
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
@@ -94,7 +104,7 @@ const openBigPicture = ({ url, description, likes, comments }) => {
   renderComments();
 
   document.addEventListener('keydown', onDocumentKeydown);
-  closeButton.addEventListener('click', closeBigPicture);
+  closeButton.addEventListener('click', onCloseButtonClick);
 };
 
 export { openBigPicture };

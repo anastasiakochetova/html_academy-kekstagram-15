@@ -7,13 +7,15 @@ const getRandomInteger = (min, max) => {
   return Math.floor(result);
 };
 
-function debounce(callback, timeoutDelay = 500) {
+const debounce = (callback, timeoutDelay) => {
   let timeoutId;
 
   return (...args) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, args), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...args), timeoutDelay);
   };
-}
+};
 
-export { getRandomInteger, debounce };
+const isEscapeKey = (evt) => evt.key === 'Escape';
+
+export { getRandomInteger, debounce, isEscapeKey };

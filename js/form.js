@@ -1,70 +1,92 @@
 
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
+import { isEscapeKey } from './util.js';
+import { uploadForm, fileInput } from './upload-form-elements.js';
 
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const HASHTAG_PATTERN = /^#[\p{L}\p{N}]+$/u;
 
-const initForm = () => {
-  const uploadForm = document.querySelector('.img-upload__form');
-  const fileInput = uploadForm.querySelector('.img-upload__input');
-  const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
-  const closeButton = uploadForm.querySelector('.img-upload__cancel');
-  const submitButton = uploadForm.querySelector('.img-upload__submit');
-  const hashtagsInput = uploadForm.querySelector('.text__hashtags');
-  const descriptionInput = uploadForm.querySelector('.text__description');
-  const submitButtonText = submitButton.textContent;
+const PRISTINE_CONFIG = {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--error',
+  successClass: 'img-upload__field-wrapper--success',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'img-upload__error',
+};
 
-  let isSubmitting = false;
+const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
+const closeButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
+const hashtagsInput = uploadForm.querySelector('.text__hashtags');
+const descriptionInput = uploadForm.querySelector('.text__description');
+const submitButtonText = submitButton.textContent;
 
-  const pristine = new Pristine(uploadForm, {
-    classTo: 'img-upload__field-wrapper',
-    errorClass: 'img-upload__field-wrapper--error',
-    successClass: 'img-upload__field-wrapper--success',
-    errorTextParent: 'img-upload__field-wrapper',
-    errorTextTag: 'div',
-    errorTextClass: 'img-upload__error',
-  }, false);
+const getHashtagsError = (value) => {
+  const normalizedValue = value.trim().toLowerCase();
 
-  const getHashtags = (value) => value
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  if (!normalizedValue) {
+    return '';
+  }
 
-  const validateHashtagsFormat = (value) => getHashtags(value).every(
-    (hashtag) => HASHTAG_PATTERN.test(hashtag)
-      && hashtag.length <= MAX_HASHTAG_LENGTH
-  );
+  const hashtags = normalizedValue.split(/\s+/);
 
-  const validateHashtagsCount = (value) => getHashtags(value).length <= MAX_HASHTAGS_COUNT;
+  if (hashtags.length > MAX_HASHTAGS_COUNT) {
+    return 'Можно указать не больше пяти хештегов';
+  }
 
-  const validateHashtagsUnique = (value) => {
-    const hashtags = getHashtags(value);
-    return new Set(hashtags).size === hashtags.length;
+  const uniqueHashtags = new Set();
+
+  for (const hashtag of hashtags) {
+    if (!HASHTAG_PATTERN.test(hashtag) || hashtag.length > MAX_HASHTAG_LENGTH) {
+      return 'Хештег должен начинаться с #, содержать буквы и цифры и быть длиной от 2 до 20 символов';
+    }
+
+    if (uniqueHashtags.has(hashtag)) {
+      return 'Хештеги не должны повторяться';
+    }
+
+    uniqueHashtags.add(hashtag);
+  }
+
+  return '';
+};
+
+const initValidation = () => {
+  const pristine = new Pristine(uploadForm, PRISTINE_CONFIG, false);
+
+  let hashtagsError = '';
+
+  const validateHashtags = (value) => {
+    hashtagsError = getHashtagsError(value);
+    return hashtagsError === '';
   };
 
   pristine.addValidator(
     hashtagsInput,
-    validateHashtagsFormat,
-    'Хештег должен начинаться с #, содержать буквы и цифры и быть длиной от 2 до 20 символов'
+    validateHashtags,
+    () => hashtagsError
   );
 
-  pristine.addValidator(
-    hashtagsInput,
-    validateHashtagsCount,
-    'Можно указать не больше пяти хештегов'
-  );
+  return pristine;
+};
 
-  pristine.addValidator(
-    hashtagsInput,
-    validateHashtagsUnique,
-    'Хештеги не должны повторяться'
-  );
+const initForm = () => {
+  const pristine = initValidation();
 
-  function onDocumentKeydown(evt) {
-    if (evt.key !== 'Escape' || isSubmitting) {
+  let isSubmitting = false;
+
+  const setSubmitting = (isPending) => {
+    isSubmitting = isPending;
+    submitButton.disabled = isPending;
+    closeButton.disabled = isPending;
+    submitButton.textContent = isPending ? 'Публикую...' : submitButtonText;
+  };
+
+  const onDocumentKeydown = (evt) => {
+    if (!isEscapeKey(evt) || isSubmitting) {
       return;
     }
 
@@ -75,7 +97,7 @@ const initForm = () => {
       evt.preventDefault();
       uploadForm.reset();
     }
-  }
+  };
 
   const onCloseButtonClick = (evt) => {
     evt.preventDefault();
@@ -92,10 +114,7 @@ const initForm = () => {
       return;
     }
 
-    isSubmitting = true;
-    submitButton.disabled = true;
-    closeButton.disabled = true;
-    submitButton.textContent = 'Публикую...';
+    setSubmitting(true);
 
     try {
       await sendData(new FormData(uploadForm));
@@ -104,10 +123,7 @@ const initForm = () => {
     } catch (error) {
       showErrorMessage();
     } finally {
-      isSubmitting = false;
-      submitButton.disabled = false;
-      closeButton.disabled = false;
-      submitButton.textContent = submitButtonText;
+      setSubmitting(false);
     }
   };
 
@@ -120,7 +136,7 @@ const initForm = () => {
     uploadForm.addEventListener('submit', onFormSubmit);
   };
 
-  const closeUploadForm = () => {
+  const onFormReset = () => {
     uploadOverlay.classList.add('hidden');
     document.body.classList.remove('modal-open');
 
@@ -131,13 +147,14 @@ const initForm = () => {
     pristine.reset();
   };
 
-  fileInput.addEventListener('change', () => {
+  const onFileInputChange = () => {
     if (fileInput.files.length > 0) {
       openUploadForm();
     }
-  });
+  };
 
-  uploadForm.addEventListener('reset', closeUploadForm);
+  fileInput.addEventListener('change', onFileInputChange);
+  uploadForm.addEventListener('reset', onFormReset);
 };
 
 export { initForm };
